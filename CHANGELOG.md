@@ -9,6 +9,10 @@
   first, so a flag can pick the section, as in
   `${tbot:IPSETUP_${flag:boardname:-BOARDNAME}_eth0:ipaddr}`. With unit
   tests.
+- Entries of `ub_env` and `linux_init` take `"noflag"`, and `"flag"` and
+  `"noflag"` take a list as well as one flag. A JSON configuration can so
+  leave out a command or variable for a boot mode, which needed
+  boardspecific.py before. With unit tests.
 
 ### Fixed
 - `kas_checkout` runs `kas-container checkout` when the container is used,

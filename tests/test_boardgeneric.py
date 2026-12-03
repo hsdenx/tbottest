@@ -355,12 +355,20 @@ class TestUbEnvBootcmd:
         assert ub.ub_env_groups(cp) == {}
 
 
+def _load_entry_flags_match():
+    return load_definition(
+        "tbottest_boardgeneric_entry_flags_match_only", BOARDGENERIC_PATH, "entry_flags_match"
+    ).entry_flags_match
+
+
 class TestUbEnvFlagSet:
     @pytest.fixture
     def flag_set(self):
-        return load_definition(
+        mod = load_definition(
             "tbottest_boardgeneric_ub_env_flag_set_only", BOARDGENERIC_PATH, "ub_env_flag_set"
-        ).ub_env_flag_set
+        )
+        mod.entry_flags_match = _load_entry_flags_match()
+        return mod.ub_env_flag_set
 
     def test_without_flag_always(self, flag_set):
         assert flag_set({"name": "console", "val": "ttyCPM0"}, set())
@@ -374,6 +382,36 @@ class TestUbEnvFlagSet:
     def test_value_flag(self, flag_set):
         ev = {"name": "x", "val": "1", "flag": "kasvariant"}
         assert flag_set(ev, {"kasvariant:glibc"})
+
+
+class TestEntryFlagsMatch:
+    @pytest.fixture
+    def match(self):
+        return _load_entry_flags_match()
+
+    def test_flag_list_needs_all(self, match):
+        entry = {"cmd": "x", "flag": ["gitlabci", "silent"]}
+        assert match(entry, {"gitlabci", "silent"})
+        assert not match(entry, {"gitlabci"})
+
+    def test_noflag(self, match):
+        entry = {"cmd": "lsusb -t", "noflag": ["bootcmd:rescue", "bootcmd:rescuetftp"]}
+        assert match(entry, {"bootcmd:bootcmd"})
+        assert not match(entry, {"bootcmd:rescuetftp"})
+        # a value names exactly that value
+        assert match(entry, {"bootcmd:rescueuuu"})
+
+    def test_noflag_string_and_plain_name(self, match):
+        entry = {"name": "date", "noflag": "gitlabci"}
+        assert match(entry, set())
+        assert not match(entry, {"gitlabci"})
+        assert not match({"name": "x", "noflag": "bootcmd"}, {"bootcmd:tftp_nfs"})
+
+    def test_flag_and_noflag(self, match):
+        entry = {"name": "x", "flag": "gitlabci", "noflag": "bootcmd:rescue"}
+        assert match(entry, {"gitlabci", "bootcmd:bootcmd"})
+        assert not match(entry, {"gitlabci", "bootcmd:rescue"})
+        assert not match(entry, {"bootcmd:bootcmd"})
 
 
 class TestUbEnvEdit:

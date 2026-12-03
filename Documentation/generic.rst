@@ -426,6 +426,16 @@ is an entry of ``ub_env`` with ``"flag"``, set only with that flag:
 
     {"name": "console", "val": "silent", "flag": "silent"}
 
+``"flag"`` and ``"noflag"`` take one flag or a list. All flags of
+``"flag"`` have to be given, none of ``"noflag"``. A name matches the
+flag with or without a value, a name with a value only that value. The
+same works for the commands of ``linux_init``, which is what
+**boardspecific.py** did when it deleted a command for a boot mode:
+
+.. code-block:: json
+
+    {"cmd": "lsusb -t", "noflag": ["bootcmd:rescue", "bootcmd:rescuetftp"]}
+
 An entry with ``"append"`` or ``"remove"`` instead of ``"val"`` changes
 the value the variable has on the board at that point, for example after
 an entry with ``"val"`` before it. Both take words separated by blanks.
@@ -1143,7 +1153,7 @@ settings needed for U-Boot testcases.
         "fb_res_setup", "u-boot commands for setting up rescue image boot with fastboot and uuu tool", "None", "run ramargs addcon addmtd addopt"
         "fb_res_boot", "u-boot command for booting rescue image with fastboot and uuu tool", "None", "bootm 94000000"
         "fb_cmd", "fastboot init command", "None", "fastboot usb 0"
-        "ub_env","list dict of u-boot environment variables which get set after login into u-boot, always, before the ub_env_<name> groups. An entry with ""flag"" is set only with that tbot flag, an entry with ""append"" or ""remove"" instead of ""val"" changes the current value on the board, see `JSON configuration and expressions`_","[]","[{""name"":""optargs"", ""val"":""earlycon clk_ignore_unused""}]"
+        "ub_env","list dict of u-boot environment variables which get set after login into u-boot, always, before the ub_env_<name> groups. An entry with ""flag"" is set only with that tbot flag (or all of a list), one with ""noflag"" only without it (or any of a list), an entry with ""append"" or ""remove"" instead of ""val"" changes the current value on the board, see `JSON configuration and expressions`_","[]","[{""name"":""optargs"", ""val"":""earlycon clk_ignore_unused""}]"
         "ub_env_<name>","a group of u-boot environment variables, same format as ub_env, set after ub_env when selected with the tbot flag ub_env (all groups without the flag), see `ub_env groups`_","None","ub_env_setip = [{""name"":""ipaddr"", ""val"":""192.168.3.20""}]"
         "ub_env_depends","dictionary group name to the list of groups it needs; a selected group pulls them in, and they are set before it","{}","{""nfsboot"": [""setip""]}"
         "ub_env_bootcmd","dictionary boot command to the list of groups it needs; the tbot flag bootcmd:<cmd> selects them, see `ub_env groups`_","{}","{""net_fit"": [""fitboot""]}"
@@ -1216,7 +1226,7 @@ settings needed for linux testcases.
         "linux_init_timeout", "If not None, timeout in seconds after ethernetconfig", "None", "2.0"
         "linux_netcmd", "command the ethernet setup after login uses: auto takes ip if the board has it (checked once with cmd_get_version(""ip"") of tbot), else ifconfig; ip or ifconfig always take that one. The flag useifconfig takes ifconfig in any case", "auto", "ifconfig"
         "cmd_versions", "preset of cmd_get_version() for the board, see `command versions`_", "None", "{""top"": ""procps-ng:4.0.6"", ""devmem2"": ""notfound""}"
-        "linux_init","list of commands send after login. mode = exec or exec0","[]","[{""mode"":""exec0"", ""cmd"":""echo Hallo""}]"
+        "linux_init","list of commands send after login. mode = exec or exec0, ""flag"" and ""noflag"" as for ub_env","[]","[{""mode"":""exec0"", ""cmd"":""echo Hallo""}]"
         "testdir", "directory on the board for what testcases put there; in the root filesystem if a testcase puts files there through an NFS root", "/run/tbot-testdata/tbottests", "/home/root/tbottests"
         "shelltype", "linux login shell type (bash|ash)", "ash", "bash"
         "linux_plain_prompt", "True gives the interactive linux shell a plain <name>> prompt, without the color escapes and the directory that an old busybox ash prints literally (tbot's interactive_plain_prompt)", "False", "True"

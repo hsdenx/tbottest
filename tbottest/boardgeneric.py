@@ -223,20 +223,41 @@ class GenericUBoot(
             set_ub_board_specific(self)
 
 
-def ub_env_flag_set(ev: dict, flags) -> bool:
+def entry_flags_match(entry: dict, flags) -> bool:
     """
-    True if the U-Boot variable ev of ub_env is to be set
+    True if the entry of ub_env or linux_init applies to this run
 
-    An entry with "flag" is set only if that tbot flag is given, as flag
-    or as flag:<value>; one without "flag" always.
+    "flag" names one flag or a list of them, all of which have to be
+    given; "noflag" one or a list, none of which may be given. A name
+    matches the flag with or without a value (silent, kasvariant:glibc),
+    a name with a value only that value (bootcmd:rescue). An entry with
+    neither always applies.
 
-    :param ev: entry of ub_env, {"name": .., "val": .., "flag": ..}
+    :param entry: {"name": .., "val": .., "flag": .., "noflag": ..} or
+        {"cmd": .., "flag": .., "noflag": ..}
     :param flags: the tbot flags
     """
-    flag = ev.get("flag")
-    if flag is None:
-        return True
-    return tbotflags.flag_given(flag, flags)
+
+    def names(key):
+        value = entry.get(key)
+        if value is None:
+            return []
+        return [value] if isinstance(value, str) else list(value)
+
+    if not all(tbotflags.flag_given(f, flags) for f in names("flag")):
+        return False
+    return not any(tbotflags.flag_given(f, flags) for f in names("noflag"))
+
+
+def ub_env_flag_set(ev: dict, flags) -> bool:
+    """
+    True if the U-Boot variable ev of ub_env is to be set, see
+    entry_flags_match()
+
+    :param ev: entry of ub_env, {"name": .., "val": .., "flag": .., "noflag": ..}
+    :param flags: the tbot flags
+    """
+    return entry_flags_match(ev, flags)
 
 
 def ub_env_edit(value: str, ev: dict) -> str:
@@ -599,6 +620,8 @@ class GenericLinuxBoot(
 
         lx_init = ast.literal_eval(self.cfgp.get_config("linux_init", "[]"))
         for cmd in lx_init:
+            if not entry_flags_match(cmd, tbot.flags):
+                continue
             try:
                 mode = cmd["mode"]
             except Exception:
