@@ -338,18 +338,22 @@ def init_config_substitute(text: str, flags, tbotcfgp=None, where: str = "") -> 
     """
     returns text with the expressions of a JSON configuration replaced
 
-    - ${env:NAME} and ${env:NAME:-default}, the environment variable NAME
-    - ${flag:NAME} and ${flag:NAME:-default}, the value of the tbot flag
-      NAME:<value>, True for a flag NAME without value
+    - ${env:NAME}, ${env:NAME:-default} and ${env:NAME:+alternative}, the
+      environment variable NAME
+    - ${flag:NAME}, ${flag:NAME:-default} and ${flag:NAME:+alternative},
+      the value of the tbot flag NAME:<value>, True for a flag NAME
+      without value
     - ${lab:key}, key of the lab section of tbot.json (LABHOST or
       LABHOST_<labname>), only with tbotcfgp
     - ${tbot:SECTION:key}, key of SECTION of tbot.json, only with tbotcfgp
 
-    The default is only used, and only replaced, when the value is not
-    set; without default a missing value raises RuntimeError. Expressions
-    may be nested; any other ${...} stays for the interpolation of
-    configparser (${key}, ${section:key}), with the expressions in it
-    replaced, and $$ stays as it is.
+    As in the shell, the default is used when the value is not set or
+    empty, and the alternative when it is set and not empty, else the
+    expression is empty. Each is only replaced when it is used. Without
+    either a value that is not set raises RuntimeError. Expressions may be
+    nested; any other ${...} stays for the interpolation of configparser
+    (${key}, ${section:key}), with the expressions in it replaced, and $$
+    stays as it is.
 
     :param text: value or name from the JSON file
     :param flags: the tbot flags
@@ -383,16 +387,25 @@ def _resolve_expression(inner: str, flags, tbotcfgp, where: str) -> str:
     """value of the expression ${<inner>}, see init_config_substitute()"""
     kind, sep, rest = inner.partition(":")
     if sep and kind in ("env", "flag"):
-        name, dsep, default = rest.partition(":-")
+        # the first :- or :+ ends the name, a nested one belongs to the argument
+        ops = [i for i in (rest.find(":-"), rest.find(":+")) if i >= 0]
+        cut = min(ops) if ops else len(rest)
+        name, op, arg = rest[:cut], rest[cut : cut + 2], rest[cut + 2 :]
         value = os.environ.get(name) if kind == "env" else _flag_value(flags, name)
-        if value is not None:
+        if op == ":+":
+            return init_config_substitute(arg, flags, tbotcfgp, where) if value else ""
+        if value:
             return value
-        if not dsep:
+        if op == ":-":
+            return init_config_substitute(arg, flags, tbotcfgp, where)
+        if value is None:
             raise RuntimeError(f"{where}: ${{{inner}}}: {kind} {name} is not set and has no default")
-        return init_config_substitute(default, flags, tbotcfgp, where)
+        return value
     if sep and kind in ("lab", "tbot"):
         if tbotcfgp is None:
             raise RuntimeError(f"{where}: ${{{inner}}} works in the board file only")
+        # the section may be picked by a flag, ${tbot:IPSETUP_${flag:board}_eth0:ipaddr}
+        rest = init_config_substitute(rest, flags, tbotcfgp, where)
         if kind == "lab":
             return init_lab_get_config(tbotcfgp, rest)
         section, _, key = rest.partition(":")

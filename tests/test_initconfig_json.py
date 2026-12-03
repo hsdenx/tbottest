@@ -58,6 +58,30 @@ class TestSubstitute:
         # the default would raise, but the flag is set
         assert ini.init_config_substitute("${flag:a:-${flag:missing}}", ["a:1"]) == "1"
 
+    def test_default_for_empty(self, ini, monkeypatch):
+        # gitlab CI passes a variable that is not set as empty string
+        monkeypatch.setenv("TBOTTEST_X", "")
+        assert ini.init_config_substitute("${env:TBOTTEST_X:-/tmp}", []) == "/tmp"
+        assert ini.init_config_substitute("a${env:TBOTTEST_X}b", []) == "ab"
+
+    def test_alternative(self, ini, monkeypatch):
+        monkeypatch.setenv("TBOTTEST_X", "42")
+        assert ini.init_config_substitute("${env:TBOTTEST_X:+ci-${env:TBOTTEST_X}}", []) == "ci-42"
+        monkeypatch.setenv("TBOTTEST_X", "")
+        assert ini.init_config_substitute("${env:TBOTTEST_X:+ci}", []) == ""
+        monkeypatch.delenv("TBOTTEST_X")
+        # not used, so the missing flag in it does not raise
+        assert ini.init_config_substitute("${env:TBOTTEST_X:+${flag:missing}}", []) == ""
+
+    def test_alternative_flag(self, ini):
+        text = "${board}${flag:gitlabci:+/gitlabci}"
+        assert ini.init_config_substitute(text, ["gitlabci"]) == "${board}/gitlabci"
+        assert ini.init_config_substitute(text, []) == "${board}"
+
+    def test_first_operator_ends_the_name(self, ini):
+        assert ini.init_config_substitute("${flag:a:-${flag:b:+x}}", ["b"]) == "x"
+        assert ini.init_config_substitute("${flag:a:+${flag:b:-y}}", ["a"]) == "y"
+
     def test_nested_default(self, ini):
         text = "${flag:rootfsname:-${flag:img:-core-image-minimal}}"
         assert ini.init_config_substitute(text, []) == "core-image-minimal"
@@ -76,6 +100,11 @@ class TestSubstitute:
         assert value == "/data/srv/NFS/BOARDNAME"
         text = "${tbot:IPSETUP_BOARDNAME_eth0:serverip}"
         assert ini.init_config_substitute(text, [], tbotcfgp) == "192.168.3.1"
+
+    def test_tbot_section_from_a_flag(self, ini, tbotcfgp):
+        text = "${tbot:IPSETUP_${flag:boardname:-BOARDNAME}_eth0:ipaddr}"
+        assert ini.init_config_substitute(text, [], tbotcfgp) == "192.168.3.45"
+        assert ini.init_config_substitute("${lab:${flag:k:-serverip}}", [], tbotcfgp) == "192.168.3.1"
 
     def test_lab_only_in_board_file(self, ini):
         with pytest.raises(RuntimeError, match="works in the board file only"):

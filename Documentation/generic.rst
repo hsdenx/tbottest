@@ -385,14 +385,21 @@ placeholders are replaced:
 .. csv-table:: expressions in the configuration files
         :header: "expression", "value"
 
-        "``${env:NAME}``, ``${env:NAME:-default}``", "environment variable NAME"
-        "``${flag:NAME}``, ``${flag:NAME:-default}``", "value of the tbot flag NAME:<value>, True for a flag NAME without value"
+        "``${env:NAME}``, ``${env:NAME:-default}``, ``${env:NAME:+alternative}``", "environment variable NAME"
+        "``${flag:NAME}``, ``${flag:NAME:-default}``, ``${flag:NAME:+alternative}``", "value of the tbot flag NAME:<value>, True for a flag NAME without value"
         "``${lab:key}``", "key of the lab section of tbot.ini or tbot.json (LABHOST or LABHOST_<labname>), in the board file"
         "``${tbot:SECTION:key}``", "key of SECTION of tbot.ini or tbot.json, in the board file"
 
 A value that is not set and has no default stops tbot with the
-expression and the file. The default is used only when the value is not
-set. Expressions may be nested, and are replaced before configparser
+expression and the file. As in the shell, the default is used when the
+value is not set or empty (gitlab CI passes a variable it does not set as
+empty string), and the alternative when the value is set and not empty,
+otherwise the expression is empty. Only the one that is used is
+replaced, so ``${env:CI_PIPELINE_ID:+ci-${env:CI_PIPELINE_ID}}`` is
+``ci-<id>`` in a pipeline and empty outside, and
+``${board}/${date}${flag:gitlabci:+/gitlabci}`` adds a directory with
+the flag only. Expressions may be nested, also in the section and key
+of ``${lab:}`` and ``${tbot:}``, and are replaced before configparser
 interpolates ``${key}`` and ``${section:key}`` of the same file, so a
 section can be selected by a flag:
 

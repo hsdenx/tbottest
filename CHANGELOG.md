@@ -1,6 +1,15 @@
 # Changelog
 
 ## [Unreleased]
+### Added
+- Expressions of the configuration take `${env:NAME:+alternative}` and
+  `${flag:NAME:+alternative}`, the alternative when the value is set and
+  not empty, as in the shell. With unit tests.
+- `${lab:key}` and `${tbot:SECTION:key}` replace the expressions in them
+  first, so a flag can pick the section, as in
+  `${tbot:IPSETUP_${flag:boardname:-BOARDNAME}_eth0:ipaddr}`. With unit
+  tests.
+
 ### Fixed
 - `kas_checkout` runs `kas-container checkout` when the container is used,
   with the same credentials and environment as the build. Before it ran no
@@ -9,6 +18,9 @@
   repos were left at. With unit tests.
 
 ### Changed
+- `${env:NAME:-default}` and `${flag:NAME:-default}` use the default for
+  an empty value too, as in the shell. gitlab CI passes a variable it
+  does not set as empty string, which gave an empty value before.
 - KAS builds plain build targets that follow each other in `buildtargets`
   in one bitbake call instead of one call per target. A recipe whose task
   hash changes from call to call was built again in every call, so a
