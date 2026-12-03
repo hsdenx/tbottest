@@ -5,11 +5,11 @@ import contextlib
 import contextvars
 import json
 from configparser import ExtendedInterpolation
-import tbot
 import os
 from tbottest.dynamicimport import get_boardmodule_import
 from tbottest.dynamicimport import get_boardmodulepath_import
 import tbottest.initconfighelper as inithelper
+import tbottest.tbotflags as tbotflags
 
 BOARDNAME = None
 
@@ -328,12 +328,10 @@ def _closing_brace(text: str, start: int) -> int:
 
 def _flag_value(flags, name: str):
     """value of the tbot flag name:<value>, "True" for a flag name, None"""
-    for f in flags:
-        if f == name:
-            return "True"
-        if f.startswith(name + ":"):
-            return f.split(":", 1)[1]
-    return None
+    value = tbotflags.flag_value(name, flags)
+    if value is None and name in flags:
+        return "True"
+    return value
 
 
 def init_config_substitute(text: str, flags, tbotcfgp=None, where: str = "") -> str:
@@ -602,10 +600,10 @@ def generic_get_boardname():
         return BOARDNAME
 
     if board_set_boardname is None:
-        for f in tbot.flags:
-            if f.startswith("boardname:"):
-                BOARDNAME = f.split(":", 1)[1]
-                return BOARDNAME
+        boardname = tbotflags.flag_value("boardname")
+        if boardname is not None:
+            BOARDNAME = boardname
+            return BOARDNAME
         if inithelper.config_is_json():
             # key board of the lab section of tbot.json, e.g.
             # "${flag:boardname:-BOARDNAME}"
@@ -639,9 +637,7 @@ def bdi2000_poweron_cmds(cmds):
     :param cmds: poweron_cmds as read from tbot.ini, list or dictionary
     :returns: list of commands, empty if none are to be run
     """
-    names = [
-        f.split(":", 1)[1] for f in tbot.flags if f.startswith("poweron_cmds:")
-    ]
+    names = tbotflags.flag_values("poweron_cmds")
     if len(names) > 1:
         raise RuntimeError(f"more than one flag poweron_cmds: {sorted(names)}")
 

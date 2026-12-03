@@ -13,6 +13,7 @@ says.
 
 import typing
 import tbot
+import tbottest.tbotflags as tbotflags
 from tbot.machine import linux
 from tbot.context import Optional
 
@@ -119,7 +120,7 @@ def board_lnx_watchdog_bites(
 
         # The whole point is that the board resets by itself. A teardown
         # that cuts the power would look exactly the same from the outside.
-        tbot.flags.add("nopoweroff")
+        tbotflags.flag_set("nopoweroff")
 
         try:
             with ub_class(b) as ub:
@@ -182,6 +183,6 @@ def board_lnx_watchdog_bites(
                         )
         finally:
             if not had_nopoweroff:
-                tbot.flags.discard("nopoweroff")
+                tbotflags.flag_clear("nopoweroff")
 
         return retval

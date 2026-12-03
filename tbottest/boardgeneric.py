@@ -12,6 +12,7 @@ import os
 from tbottest import labgeneric as lab
 import tbottest.initconfig as ini
 import tbottest.initconfighelper as inithelper
+import tbottest.tbotflags as tbotflags
 from tbottest.labgeneric import cfgt as cfglab
 from tbottest.dynamicimport import get_boardmodule_import
 from tbottest.dynamicimport import get_boardmodulepath_import
@@ -235,7 +236,7 @@ def ub_env_flag_set(ev: dict, flags) -> bool:
     flag = ev.get("flag")
     if flag is None:
         return True
-    return any(f == flag or f.startswith(flag + ":") for f in flags)
+    return tbotflags.flag_given(flag, flags)
 
 
 def ub_env_edit(value: str, ev: dict) -> str:
@@ -369,8 +370,8 @@ def ub_env_select(groups: dict, depends: dict, flags, bootcmds: dict = None) -> 
     ub_env_check_groups(groups, depends, "ub_env_depends")
     ub_env_check_groups(groups, bootcmds, "ub_env_bootcmd")
 
-    flag = next((f.split(":", 1)[1] for f in flags if f.startswith("ub_env:")), None)
-    bootcmd = next((f.split(":", 1)[1] for f in flags if f.startswith("bootcmd:")), None)
+    flag = tbotflags.flag_value("ub_env", flags)
+    bootcmd = tbotflags.flag_value("bootcmd", flags)
     bootgroups = list(bootcmds.get(bootcmd, []))
     if flag is None:
         # a boot command with [] needs no group, one not named all

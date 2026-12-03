@@ -14,6 +14,7 @@ lnx_bootcount_reset_fw_setenv().
 
 import typing
 import tbot
+import tbottest.tbotflags as tbotflags
 from tbot.machine import board
 from tbot.machine import linux
 from tbot.context import Optional
@@ -142,7 +143,7 @@ def board_ub_bootcount(
         # Letting go of a shell can reach the board, so keep its power for
         # the whole run. A board that gets switched off in between starts
         # counting at 1 again and the test would fail for the wrong reason.
-        tbot.flags.add("nopoweroff")
+        tbotflags.flag_set("nopoweroff")
 
         try:
             expected = 1
@@ -185,6 +186,6 @@ def board_ub_bootcount(
                     retval = False
         finally:
             if not had_nopoweroff:
-                tbot.flags.discard("nopoweroff")
+                tbotflags.flag_clear("nopoweroff")
 
         return retval

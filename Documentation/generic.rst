@@ -1600,3 +1600,11 @@ useifconfig              use ifconfig instead of ip on every machine, also over 
 uuuloader                load SPL/U-Boot with uuu tool from NXP
 xmodemloader             load SPL/U-Boot with sb tool (xmodem/ymodem)
 ======================== ====================================================
+
+A flag with a value is given as ``-f <name>:<value>``. Code reads the flags
+with the functions of ``tbottest.tbotflags``, not with string operations on
+``tbot.flags``, so it keeps working if tbot ever keeps the flags as a
+dictionary name to value (proposed in tbot pull request #121).
+
+.. automodule:: tbottest.tbotflags
+   :members:

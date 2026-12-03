@@ -2,6 +2,7 @@ import os
 import re
 import sys
 import tbot
+import tbottest.tbotflags as tbotflags
 import time
 from datetime import datetime
 from tbot.context import Optional
@@ -59,12 +60,12 @@ def BOARDNAME_power(
             # which keeps the end of a board machine from switching the
             # board off. Here switching off is what is asked for.
             had_nopoweroff = "nopoweroff" in tbot.flags
-            tbot.flags.discard("nopoweroff")
+            tbotflags.flag_clear("nopoweroff")
             try:
                 power.poweroff()
             finally:
                 if had_nopoweroff:
-                    tbot.flags.add("nopoweroff")
+                    tbotflags.flag_set("nopoweroff")
 
         tbot.log.message(tbot.log.c(f"board BOARDNAME power {state}").green)
 

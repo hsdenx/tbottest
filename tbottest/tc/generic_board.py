@@ -5,6 +5,7 @@ from tbot.context import Optional
 from tbottest.boardgeneric import cfggeneric
 from tbottest.labgeneric import cfgt as cfglab
 import tbottest.initconfig as ini
+import tbottest.tbotflags as tbotflags
 from tbottest.tc.common import lnx_check_beeper
 from tbottest.tc.common import lnx_check_cmd
 from tbottest.tc.common import lnx_check_dmesg
@@ -616,10 +617,9 @@ def generic_config_to_json(outdir: Optional[str] = None) -> None:  # noqa: D107
     import os
 
     if outdir is None:
-        outdir = "config-json"
-        for f in tbot.flags:
-            if f.startswith("config_json_dir:"):
-                outdir = f.split(":", 1)[1]
+        outdir = tbotflags.flag_value("config_json_dir")
+        if outdir is None:
+            outdir = "config-json"
     resolved = "config_json_resolved" in tbot.flags
     os.makedirs(outdir, exist_ok=True)
     for name, cfgp in (

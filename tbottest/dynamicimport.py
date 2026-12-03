@@ -1,6 +1,7 @@
 import importlib
 import os
 import tbot
+import tbottest.tbotflags as tbotflags
 
 IMPORTPATH = None
 BOARDMODULE = None
@@ -52,7 +53,7 @@ def get_boardmodule_import():
 
     # a JSON configuration (flag inifile:<path>.json) does without
     # boardspecific.py
-    if any(f.startswith("inifile:") and f.endswith(".json") for f in tbot.flags):
+    if any(v.endswith(".json") for v in tbotflags.flag_values("inifile")):
         raise RuntimeError("no boardspecific.py with a JSON configuration")
 
     try:

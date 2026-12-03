@@ -348,6 +348,7 @@ def load_initconfig_functions(boardname: str = "testboard", labsection: str = "L
         "import json",
         "import os",
         "import types",
+        "import tbottest.tbotflags as tbotflags",
         f"def generic_get_boardname():\n    return {boardname!r}",
         f"inithelper = types.SimpleNamespace(get_lab_sectionname=lambda: {labsection!r}, "
         "get_tbot_flags=lambda: [])",
@@ -473,11 +474,29 @@ def load_definition(name: str, path: str, defname: str, extra_src: str = ""):
         raise AssertionError(f"{defname!r} not found as a top-level definition in {path}")
 
     mod = types.ModuleType(name)
+    # the definitions read the tbot flags with tbotflags
+    extra_src = "import tbottest.tbotflags as tbotflags\n" + extra_src
     exec(compile(extra_src + "\n" + def_src, path, "exec"), mod.__dict__)
     return mod
 
 
 install_tbot_stubs()
+
+TBOTFLAGS_PATH = os.path.join(os.path.dirname(__file__), "..", "tbottest", "tbotflags.py")
+
+
+def install_tbotflags() -> None:
+    """
+    Install the real tbottest/tbotflags.py as tbottest.tbotflags. It only
+    needs tbot.flags, and the modules under test read the flags with it.
+    """
+    pkg = sys.modules.setdefault("tbottest", types.ModuleType("tbottest"))
+    mod = load_module("tbottest.tbotflags", TBOTFLAGS_PATH)
+    sys.modules["tbottest.tbotflags"] = mod
+    pkg.tbotflags = mod
+
+
+install_tbotflags()
 
 
 @pytest.fixture(autouse=True)

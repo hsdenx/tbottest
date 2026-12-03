@@ -20,6 +20,7 @@ a callable, checks them, reboots and checks what came up.
 import time
 import typing
 import tbot
+import tbottest.tbotflags as tbotflags
 from tbot.machine import linux
 from tbot.context import Optional
 
@@ -455,7 +456,7 @@ def board_swu_update(
         # Letting go of a shell can reach the board, and a board that
         # loses power between the install and the boot would not tell us
         # whether the boot followed what the install wrote.
-        tbot.flags.add("nopoweroff")
+        tbotflags.flag_set("nopoweroff")
 
         out: dict = {"bootenv": {}, "mounts": {}, "installed": False}
 
@@ -482,11 +483,11 @@ def board_swu_update(
                 # is not that, so it comes off for exactly these two
                 # calls. Without this the board stays up, poweron() runs
                 # on a running board and no boot is ever caught.
-                tbot.flags.discard("nopoweroff")
+                tbotflags.flag_clear("nopoweroff")
                 b.poweroff()
                 time.sleep(5)
                 b.poweron()
-                tbot.flags.add("nopoweroff")
+                tbotflags.flag_set("nopoweroff")
 
             with ub_class(b) as ub:
                 with lnx_class(ub) as lnx:
@@ -494,6 +495,6 @@ def board_swu_update(
                         retval = False
         finally:
             if not had_nopoweroff:
-                tbot.flags.discard("nopoweroff")
+                tbotflags.flag_clear("nopoweroff")
 
         return retval
