@@ -4,6 +4,7 @@ import os
 import sys
 from tbot.newbot import build_parser
 import tbottest.initconfig as initconfig
+import tbottest.tbotflags as tbotflags
 import uuid
 
 
@@ -13,11 +14,9 @@ def get_lab_sectionname() -> str:
 
     LABHOST_<name> with the tbot flag labname:<name>, else LABHOST.
     """
-    for f in tbot.flags:
-        if "labname" in f:
-            sn = f.split(":")[1]
-            sn = f"LABHOST_{sn}"
-            return sn
+    sn = tbotflags.flag_value("labname")
+    if sn is not None:
+        return f"LABHOST_{sn}"
     return "LABHOST"
 
 
@@ -143,13 +142,10 @@ def _inifile_path(flagkey: str, default_filename: str, errmsg: str) -> str:
     """
     # may we pass an ini file path through tbot flags
     # with for example: -f inifile:/tmp/tbot.ini
-    pathinifile = None
-    for f in get_tbot_flags():
-        if flagkey in f:
-            try:
-                pathinifile = f.split(":")[1]
-            except Exception:
-                raise RuntimeError(errmsg)
+    flags = get_tbot_flags()
+    pathinifile = tbotflags.flag_value(flagkey, flags)
+    if pathinifile is None and flagkey in flags:
+        raise RuntimeError(errmsg)
 
     cfgpath = get_tbotconfig_path()
     if not pathinifile:
@@ -189,10 +185,7 @@ def _get_cached_inifile(cachekey: str, flagkey: str, default_filename: str, errm
         _INIFILE_CACHE[cachekey] = filename
         return filename
 
-    tmppath = None
-    for f in get_tbot_flags():
-        if "tmpfilepath" in f:
-            tmppath = f.split(":")[1]
+    tmppath = tbotflags.flag_value("tmpfilepath", get_tbot_flags())
 
     uidfile = get_unique_filename_extension()
     newfilename = f"{filename}-{uidfile}"

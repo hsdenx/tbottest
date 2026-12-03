@@ -571,10 +571,8 @@ class GenericLinuxBoot(
 
     def do_boot(self, ub: board.UBootShell) -> channel.Channel:
         ch = None
-        for f in tbot.flags:
-            if "bootcmd" in f:
-                bootcmd = f.split(":")[1]
-                ch = ub.boot("run", bootcmd)
+        for bootcmd in tbotflags.flag_values("bootcmd"):
+            ch = ub.boot("run", bootcmd)
 
         if ch is None:
             ch = self.get_channel(ub)

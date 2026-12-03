@@ -67,3 +67,17 @@ def test_missing_section(template, tmp_path):
         mod.BOARDNAME_get_board_ipaddr(str(empty))
     with pytest.raises(RuntimeError, match="serverip setup not found"):
         mod.BOARDNAME_get_lab_serverip(str(empty))
+
+
+@pytest.mark.parametrize(
+    "flags, rootfs",
+    [
+        (set(), "core-image-base"),
+        ({"rootfsname:my-image"}, "my-image"),
+        ({"myrootfsname:my-image"}, "core-image-base"),
+    ],
+)
+def test_rootfsname(template, flags, rootfs):
+    mod, _ = template
+    sys.modules["tbot"].flags = flags
+    assert mod.BOARDNAME_get_rootfsname() == rootfs

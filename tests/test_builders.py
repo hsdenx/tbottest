@@ -265,3 +265,13 @@ class TestBuildernameFlag:
         gb = builders.genericbuilder()
         assert gb.sn == "BUILDHOST_th2"
         assert gb.name == "th2builder"
+
+    def test_other_flag_name_selects_default_section(self, monkeypatch):
+        install_initbotconfig(BASE_SECTIONS)
+        monkeypatch.setattr(sys.modules["tbot"], "flags", {"mybuildername:local"})
+
+        builders = load_module(
+            "tbottest_builders_othername",
+            os.path.join(os.path.dirname(__file__), "..", "tbottest", "builders.py"),
+        )
+        assert builders.genericbuilder().sn == "BUILDHOST"

@@ -2,6 +2,7 @@ import tbot
 from tbot.context import Optional
 from tbot.machine import linux
 import tbottest.initconfig as ini
+import tbottest.tbotflags as tbotflags
 
 
 def lab_get_lockname(lab) -> linux.path.Path:
@@ -66,11 +67,7 @@ def lab_get_lock(
             lab = cx.request(tbot.role.LabHost)
 
         lockfile = lab_get_lockname(lab)
-        lockid = None
-
-        for f in tbot.flags:
-            if "lablockid" in f:
-                lockid = f.split(":")[1]
+        lockid = tbotflags.flag_value("lablockid")
 
         if lockid is None:
             raise RuntimeError(
@@ -117,11 +114,7 @@ def lab_rm_lock(
 
         lockfile = lab_get_lockname(lab)
         ret, activelockid = lab_get_lock_info(lab)
-        lockid = None
-
-        for f in tbot.flags:
-            if "lablockid" in f:
-                lockid = f.split(":")[1]
+        lockid = tbotflags.flag_value("lablockid")
 
         if lockid is None:
             raise RuntimeError(

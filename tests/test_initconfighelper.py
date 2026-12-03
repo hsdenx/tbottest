@@ -46,6 +46,10 @@ class TestGetLabSectionname:
         sys.modules["tbot"].flags = set()
         assert initconfighelper.get_lab_sectionname() == "LABHOST"
 
+    def test_other_flag_name_returns_default(self):
+        sys.modules["tbot"].flags = {"mylabname:lab2"}
+        assert initconfighelper.get_lab_sectionname() == "LABHOST"
+
     def test_labname_flag_builds_section_name(self):
         sys.modules["tbot"].flags = {"labname:dummylab"}
         assert initconfighelper.get_lab_sectionname() == "LABHOST_dummylab"
@@ -175,6 +179,19 @@ class TestInifileGetTbotfilename:
         result = initconfighelper.inifile_get_tbotfilename()
         assert result.startswith(str(destdir) + "/abs.ini-")
         assert os.path.exists(result)
+
+    def test_tmpfilepath_with_colon(self, monkeypatch, tmp_path):
+        src = tmp_path / "abs.ini"
+        src.write_text("hello=world\n")
+        destdir = tmp_path / "de:st"
+        destdir.mkdir()
+
+        monkeypatch.setenv("TBOTCONFIGPATH", str(tmp_path))
+        sys.argv = ["tbot", "--usetbotflags"]
+        sys.modules["tbot"].flags = [f"inifile:{src}", f"tmpfilepath:{destdir}"]
+
+        result = initconfighelper.inifile_get_tbotfilename()
+        assert result.startswith(str(destdir) + "/abs.ini-")
 
     def test_result_is_cached(self, monkeypatch, tmp_path):
         src = tmp_path / "abs.ini"

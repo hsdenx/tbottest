@@ -88,6 +88,18 @@ class TestLabGetLock:
         with pytest.raises(RuntimeError, match="NO LABLOCKID passed"):
             boardlocking.lab_get_lock(lab)
 
+    @pytest.mark.parametrize("flag", ["lablockid", "mylablockid:abc"])
+    def test_flag_without_value_or_other_name_raises(self, flag):
+        lab = FakeLab()
+        tbot.flags.add(flag)
+        with pytest.raises(RuntimeError, match="NO LABLOCKID passed"):
+            boardlocking.lab_get_lock(lab)
+
+    def test_lockid_with_colon(self):
+        lab = FakeLab()
+        tbot.flags.add("lablockid:user:1")
+        assert boardlocking.lab_get_lock(lab) == (0, "user:1")
+
     def test_acquires_free_lock(self):
         lab = FakeLab()
         tbot.flags.add("lablockid:mysession")

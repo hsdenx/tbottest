@@ -57,6 +57,12 @@ class TestGetImportPath:
         second = mod.get_import_path()
         assert first == second == "tbotconfig.first"
 
+    def test_other_flag_name_is_no_inifile(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        mod = fresh_dynamicimport()
+        sys.modules["tbot"].flags = {"myinifile:tbotconfig/myboard/tbot.ini"}
+        assert mod.get_import_path() == "tbotconfig"
+
     def test_nested_inifile_path(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
         mod = fresh_dynamicimport()

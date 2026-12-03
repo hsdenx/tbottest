@@ -22,6 +22,7 @@ from tbottest.dynamicimport import get_boardcallback_import
 from tbottest.dynamicimport import get_boardmodule_import
 
 import tbottest.initconfighelper as inithelper
+import tbottest.tbotflags as tbotflags
 
 cfgt = ini.IniTBotConfig()
 
@@ -916,7 +917,7 @@ def register_machines(ctx):
         ctx.register(GenericBDI2000, BDI2000)
     ctx.register(LocalHostTest, tbot.role.LocalHost)
     if cfgt.find_sections("BUILDHOST"):
-        if any("buildername:local" in f for f in tbot.flags):
+        if "local" in tbotflags.flag_values("buildername"):
             # build on machine, on which tbot is startet!
             ctx.register(builders.genericbuilderlocal, tbot.role.BuildHost)
         else:

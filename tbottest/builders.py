@@ -2,6 +2,7 @@ import ast
 import os
 import posixpath
 import tbottest.initconfig as ini
+import tbottest.tbotflags as tbotflags
 import typing
 import pathlib
 import tbot
@@ -86,11 +87,9 @@ class genericbuilder(
     CmdVersionsMixin, _BuilderPathsMixin, connector.SSHConnector, linux.Bash, linux.Builder
 ):
     def builder_get_sectionname() -> str:
-        for f in tbot.flags:
-            if "buildername" in f:
-                sn = f.split(":")[1]
-                sn = f"BUILDHOST_{sn}"
-                return sn
+        sn = tbotflags.flag_value("buildername")
+        if sn is not None:
+            return f"BUILDHOST_{sn}"
         return "BUILDHOST"
 
     sn = builder_get_sectionname()

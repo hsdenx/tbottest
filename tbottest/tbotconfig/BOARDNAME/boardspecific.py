@@ -1,4 +1,5 @@
 import tbot
+import tbottest.tbotflags as tbotflags
 
 from tbottest.initconfig import generic_get_boardname
 from tbottest.initconfig import init_lab_get_config
@@ -85,10 +86,9 @@ def BOARDNAME_get_rootfsname():
     if ROOTFSNAME is not None:
         return ROOTFSNAME
 
-    for f in tbot.flags:
-        if "rootfsname" in f:
-            ROOTFSNAME = f.split(":")[1]
-            return ROOTFSNAME
+    ROOTFSNAME = tbotflags.flag_value("rootfsname")
+    if ROOTFSNAME is not None:
+        return ROOTFSNAME
 
     ROOTFSNAME = "core-image-base"
     return ROOTFSNAME

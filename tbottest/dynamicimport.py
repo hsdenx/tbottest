@@ -26,12 +26,11 @@ def get_import_path():
 
     # else search for boardspecific.py and labcallbacks.py in
     # path, where tbot.ini is found!
-    for t in tbot.flags:
-        if "inifile" in t:
-            # inifile:tbotconfig/hs/tbot.ini
-            # get import path!
-            IMPORTPATH = t.split(":")[1]
-            IMPORTPATH = os.path.dirname(IMPORTPATH).replace("/", ".")
+    # inifile:tbotconfig/hs/tbot.ini
+    # get import path!
+    inifile = tbotflags.flag_value("inifile")
+    if inifile is not None:
+        IMPORTPATH = os.path.dirname(inifile).replace("/", ".")
 
     return IMPORTPATH
 

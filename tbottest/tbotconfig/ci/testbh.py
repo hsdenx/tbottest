@@ -1,4 +1,5 @@
 import tbot
+import tbottest.tbotflags as tbotflags
 from tbot.machine import linux
 
 from tbotconfig.ci.tests_helper import run_all_tests, FAILED, SUCCESS
@@ -17,10 +18,7 @@ def uname(
 
         log = bh.exec0("uname", "-a")
         contain = "Linux threadripper"
-        bn = ""
-        for flag in tbot.flags:
-            if "buildername" in flag:
-                bn = flag.split(":")[1]
+        bn = tbotflags.flag_value("buildername") or ""
 
         if "sisyphus" in bn:
             contain = "sisyphus.denx.de"
